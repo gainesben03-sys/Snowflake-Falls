@@ -13,7 +13,6 @@
 
   const GAME_TITLE = "Snowflake Falls";
   const DECISION_TIME = 40;
-  const MAX_SCORE = 80;
 
   const categories = [
     "Implementation",
@@ -31,6 +30,7 @@
   let timerInterval = null;
   let timeLeft = DECISION_TIME;
   let locked = false;
+  let homeDecision = "";
 
   // ------------------------------------------------------------
   // 2. THE OPENING LETTER
@@ -267,6 +267,107 @@
     }
   ];
 
+
+  // ------------------------------------------------------------
+  // SCORING
+  // Strong choices earn much more than weak ones, so scores spread out.
+  // ------------------------------------------------------------
+
+  function pointsFor(score) {
+    return Math.round((score * score) / 2);
+  }
+
+  // The highest total a player could earn: the best choice in each scene.
+  const MAX_SCORE = scenes.reduce((total, scene) => {
+    const best = Math.max(...scene.choices.map(choice =>
+      choice.scores.reduce((sum, s) => sum + pointsFor(s), 0)
+    ));
+    return total + best;
+  }, 0);
+
+  // ------------------------------------------------------------
+  // THE FINAL ASK
+  // ------------------------------------------------------------
+
+  const HOME_CHOICES = [
+    {
+      label: "Yes! I'm moving home for good",
+      response: "Ho ho HOME! Bells ring along Main Street, the cocoa flows, and Claire is already baking a welcome-home cake shaped like a snowflake."
+    },
+    {
+      label: "I'll think about it over cocoa",
+      response: "The mayor smiles and pours you a mug. \"The cocoa will be ready whenever you are, Executive.\""
+    },
+    {
+      label: "Just visiting this Christmas",
+      response: "Mrs. Claus adds you to the nice list, with a note: \"Come back for next year's festival. The reindeer will miss you.\""
+    }
+  ];
+
+  function renderMoveHome() {
+    stopTimer();
+
+    app.innerHTML = `
+      <div class="sf-screen">
+        <div class="sf-brand">GradeMark Studios Presents</div>
+
+        <div class="sf-scene-header">
+          <div class="sf-scene-number">The Final Scene</div>
+          <h2 class="sf-scene-title">Come Home to Stay?</h2>
+          <div class="sf-location">The Snowflake Falls Town Square</div>
+        </div>
+
+        <div class="sf-bubble-row sf-question-row">
+          <div class="sf-mayor">
+            ${MAYOR_SVG}
+            <div class="sf-mayor-name">Mayor Pruitt</div>
+          </div>
+          <div class="sf-bubble sf-bubble-mayor sf-bubble-question">
+            <span class="sf-speaker">Mayor Pruitt</span>
+            <div class="sf-question-text">Executive, the festival is only the beginning. Would you move back to Snowflake Falls for good?</div>
+          </div>
+        </div>
+
+        <div class="sf-choices">
+          ${HOME_CHOICES.map((choice, index) => `
+            <button class="sf-choice" data-home="${index}">
+              <strong>${choice.label}</strong>
+            </button>
+          `).join("")}
+        </div>
+
+        <div id="sf-home-response"></div>
+
+        ${renderFooter()}
+      </div>
+    `;
+
+    document.querySelectorAll("[data-home]").forEach(button => {
+      button.addEventListener("click", () => chooseHome(Number(button.dataset.home)));
+    });
+  }
+
+  function chooseHome(index) {
+    const choice = HOME_CHOICES[index];
+    homeDecision = choice.label;
+
+    document.querySelectorAll("[data-home]").forEach(button => {
+      button.disabled = true;
+    });
+
+    document.getElementById("sf-home-response").innerHTML = `
+      <div class="sf-feedback">
+        <h3>${choice.label}</h3>
+        <p>${choice.response}</p>
+        <div style="text-align:center;margin-top:20px;">
+          <button class="sf-button" id="sf-see-results">See Your Final Score →</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("sf-see-results").addEventListener("click", renderResults);
+    if (index === 0) celebrate();
+  }
 
   // ------------------------------------------------------------
   // 4. FIND THE GAME CONTAINER
@@ -864,6 +965,44 @@
       <circle cx="87" cy="62" r="3" fill="#c9a24a"/>
     </svg>`;
 
+  // Portraits for the characters who ask questions, in the game's palette.
+  const CLAIRE_SVG = `
+    <svg viewBox="0 0 120 140" class="sf-mayor-svg" role="img" aria-label="Claire Hollis">
+      <path d="M18 140 Q22 92 60 88 Q98 92 102 140 Z" fill="#3f7f7a"/>
+      <rect x="52" y="74" width="16" height="18" fill="#f0c49c"/>
+      <path d="M30 58 Q28 22 60 22 Q92 22 90 58 L94 86 Q60 98 26 86 Z" fill="#8b5a3c"/>
+      <circle cx="60" cy="54" r="26" fill="#f0c49c"/>
+      <path d="M34 46 Q44 30 60 32 Q78 30 86 46 Q74 38 60 40 Q44 38 34 46 Z" fill="#8b5a3c"/>
+      <circle cx="51" cy="56" r="2.6" fill="#2a1f1a"/>
+      <circle cx="69" cy="56" r="2.6" fill="#2a1f1a"/>
+      <circle cx="46" cy="66" r="3.5" fill="#e9957a"/>
+      <circle cx="74" cy="66" r="3.5" fill="#e9957a"/>
+      <path d="M52 68 Q60 74 68 68" fill="none" stroke="#a63d40" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+
+  const SAM_SVG = `
+    <svg viewBox="0 0 120 140" class="sf-mayor-svg" role="img" aria-label="Sam Snow">
+      <path d="M18 140 Q22 92 60 88 Q98 92 102 140 Z" fill="#24402f"/>
+      <path d="M44 96 Q60 106 76 96 L76 104 Q60 114 44 104 Z" fill="#173b50"/>
+      <rect x="52" y="74" width="16" height="18" fill="#e7b48c"/>
+      <circle cx="60" cy="54" r="26" fill="#e7b48c"/>
+      <path d="M34 46 Q36 26 60 28 Q84 26 86 46 Q76 36 60 36 Q44 36 34 46 Z" fill="#2a1f1a"/>
+      <path d="M33 56 Q32 20 60 20 Q88 20 87 56" fill="none" stroke="#173b50" stroke-width="4"/>
+      <circle cx="33" cy="58" r="5" fill="#173b50"/>
+      <circle cx="87" cy="58" r="5" fill="#173b50"/>
+      <path d="M86 60 Q92 78 74 80" fill="none" stroke="#173b50" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="72" cy="80" r="3" fill="#173b50"/>
+      <circle cx="51" cy="56" r="2.6" fill="#2a1f1a"/>
+      <circle cx="69" cy="56" r="2.6" fill="#2a1f1a"/>
+      <path d="M52 68 Q60 72 68 68" fill="none" stroke="#8b2e2e" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+
+  const PORTRAITS = {
+    "Mayor Pruitt": MAYOR_SVG,
+    "Claire Hollis": CLAIRE_SVG,
+    "Sam Snow": SAM_SVG
+  };
+
   // ------------------------------------------------------------
   // 7. OPENING SCREEN
   // ------------------------------------------------------------
@@ -998,10 +1137,10 @@
         </div>
 
         <div class="sf-bubble-row sf-question-row">
-          ${scene.asker === "Mayor Pruitt" ? `
+          ${PORTRAITS[scene.asker] ? `
             <div class="sf-mayor">
-              ${MAYOR_SVG}
-              <div class="sf-mayor-name">Mayor Pruitt</div>
+              ${PORTRAITS[scene.asker]}
+              <div class="sf-mayor-name">${scene.asker}</div>
             </div>
           ` : ""}
           <div class="sf-bubble sf-bubble-mayor sf-bubble-question">
@@ -1091,7 +1230,7 @@
 
     if (!timedOut) {
       choice.scores.forEach((points, index) => {
-        scores[index] += points;
+        scores[index] += pointsFor(points);
       });
     }
 
@@ -1126,7 +1265,7 @@
         <div class="sf-score-strip">
           ${categories.map((category, index) => `
             <div class="sf-score-pill">
-              ${categoryIcons[index]} ${category}: +${timedOut ? 0 : choice.scores[index]}
+              ${categoryIcons[index]} ${category}: +${timedOut ? 0 : pointsFor(choice.scores[index])}
             </div>
           `).join("")}
         </div>
@@ -1147,7 +1286,7 @@
       if (currentScene < scenes.length) {
         renderScene();
       } else {
-        renderResults();
+        renderMoveHome();
       }
     });
   }
@@ -1165,15 +1304,15 @@
     let resultTitle;
     let resultMessage;
 
-    if (totalScore >= 72) {
+    if (percentage >= 85) {
       resultTitle = "The Christmas Miracle";
       resultMessage =
         "Snowflake Falls is saved! You've brought the town together through thoughtful decisions, strong customer experiences, and a little Christmas magic. Mayor Pruitt is already asking you to stay through next year.";
-    } else if (totalScore >= 60) {
+    } else if (percentage >= 70) {
       resultTitle = "The Holiday Hero";
       resultMessage =
         "The festival is on! You've made some excellent decisions and helped the town find its footing. There are a few opportunities to make the customer experience even stronger, but Snowflake Falls has a reason to celebrate.";
-    } else if (totalScore >= 45) {
+    } else if (percentage >= 50) {
       resultTitle = "A Christmas Comeback";
       resultMessage =
         "The town made it through Christmas, but there is work left to do. A few stronger connections across implementation, training, support, and customer success could make all the difference next time.";
@@ -1205,6 +1344,8 @@
           </p>
 
           <p>${resultMessage}</p>
+
+          ${homeDecision ? `<p><strong>Your answer to the mayor:</strong> ${escapeHTML(homeDecision)}</p>` : ""}
 
           <p>
             Thanks to you, the Snowflake Falls Christmas Festival is
@@ -1286,6 +1427,7 @@
       currentScene = 0;
       scores = [0, 0, 0, 0];
       answers = [];
+      homeDecision = "";
       renderPoster();
     });
   }
