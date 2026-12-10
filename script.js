@@ -1106,7 +1106,7 @@
     return `
       <div class="sf-footer">
         A GRADEMARK STUDIOS CHRISTMAS EXPERIENCE
-        <br>SNOWFLAKE FALLS · WHERE EVERY CUSTOMER MATTERS
+        <br>SNOWFLAKE FALLS · WHERE EVERY SNOWFLAKE MATTERS
       </div>
     `;
   }
