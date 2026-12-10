@@ -64,11 +64,7 @@
       image: "🎄",
       setup:
         "The Christmas Festival is one week away. The lights are half-hung, the vendor booths have no assigned spots, and the tree-lighting schedule went out to everyone except the choir.",
-      bubbles: [
-        { speaker: "mayor", text: "Thank goodness you're here! The festival is one week away." },
-        { speaker: "mayor", text: "Vendors don't know their booths, and the choir doesn't know when to sing." },
-        { speaker: "mayor", text: "So, Executive... what's our first move?" }
-      ],
+      asker: "Mayor Pruitt",
       question: "How do you get the festival back on track?",
       choices: [
         {
@@ -110,11 +106,7 @@
       image: "🎠",
       setup:
         "It's the night before the festival opens. Snow is starting to fall, the carousel is decorated, and the online ticket system has sold far more carousel rides than the carousel can hold.",
-      bubbles: [
-        { speaker: "Claire Hollis", text: "We've sold 600 carousel tickets. The carousel seats 240." },
-        { speaker: "mayor", text: "Can we still open tomorrow? The newspaper already announced it." },
-        { speaker: "Claire Hollis", text: "We can open. Whether the carousel survives is a different question." }
-      ],
+      asker: "Claire Hollis",
       question: "Tickets are oversold. How do we open tomorrow?",
       choices: [
         {
@@ -156,11 +148,7 @@
       image: "🍪",
       setup:
         "Forty volunteers have signed up to run the cocoa stand, the ticket booth, and the reindeer petting pen. Most have never worked a festival before, and someone has accidentally projected a photo of a cat onto the screen.",
-      bubbles: [
-        { speaker: "Emily Evergreen", text: "I've prepared a 94-slide guide. We'll be done in four hours." },
-        { speaker: "Mrs. Claus", text: "I have a choir to rehearse and a reindeer with a scheduling conflict." },
-        { speaker: "mayor", text: "Our volunteers start tomorrow. How do we get them ready?" }
-      ],
+      asker: "Mayor Pruitt",
       question: "How do you prepare the volunteers for tomorrow?",
       choices: [
         {
@@ -202,11 +190,7 @@
       image: "🎫",
       setup:
         "It's Christmas Eve. The tree lighting begins in two hours. Then the ticket scanner at the main gate freezes. Families are stuck in the snow, and the mayor is holding a letter that reads: THE FESTIVAL MAY HAVE TO BE CANCELED.",
-      bubbles: [
-        { speaker: "Sam Snow", text: "The gate scanners are down. Families are stuck in the snow." },
-        { speaker: "mayor", text: "The festival cannot be canceled. Not again! What do we do?" },
-        { speaker: "Sam Snow", text: "I can handle the messages, but I need help prioritizing." }
-      ],
+      asker: "Sam Snow",
       question: "The gate is jammed on Christmas Eve. What do you do first?",
       choices: [
         {
@@ -248,11 +232,7 @@
       image: "❄️",
       setup:
         "The gate is open and the tree lighting is underway. Children are skating, the choir is singing, and then, right on cue, the first snowflake falls on the tree. But there is one final conversation.",
-      bubbles: [
-        { speaker: "mayor", text: "You've done something wonderful. But I want families back next year." },
-        { speaker: "Claire Hollis", text: "Did families have fun? Will they come back?" },
-        { speaker: "mayor", text: "So, Executive. How do we keep the magic alive?" }
-      ],
+      asker: "Mayor Pruitt",
       question: "How do you make the festival a lasting tradition?",
       choices: [
         {
@@ -783,7 +763,29 @@
       margin-right: 4px;
     }
 
+    .sf-question-row {
+      margin: 18px 0 14px;
+    }
+
+    .sf-bubble-question {
+      flex: 1;
+      margin-top: 8px;
+      padding: 16px 20px;
+    }
+
+    .sf-question-text {
+      font-size: 22px;
+      font-weight: bold;
+      line-height: 1.35;
+      color: #173b50;
+      margin-top: 4px;
+    }
+
     @media (max-width: 650px) {
+      .sf-question-text {
+        font-size: 19px;
+      }
+
       .sf-mayor {
         width: 76px;
       }
@@ -880,7 +882,7 @@
         <div class="sf-subtitle">One town. Five challenges. One Christmas miracle.</div>
         <div class="sf-billing">Starring The Executive Team &nbsp;·&nbsp; Snowflake Falls</div>
 
-        <button class="sf-button" id="sf-start-movie">Start the Movie</button>
+        <button class="sf-button" id="sf-start-movie">Go Save Christmas</button>
 
         ${renderFooter()}
       </div>
@@ -995,23 +997,18 @@
           ${scene.setup}
         </div>
 
-        <div class="sf-bubbles">
-          ${scene.bubbles.map(b => b.speaker === "mayor" ? `
-            <div class="sf-bubble-row">
-              <div class="sf-mayor">
-                ${MAYOR_SVG}
-                <div class="sf-mayor-name">Mayor Pruitt</div>
-              </div>
-              <div class="sf-bubble sf-bubble-mayor">${b.text}</div>
+        <div class="sf-bubble-row sf-question-row">
+          ${scene.asker === "Mayor Pruitt" ? `
+            <div class="sf-mayor">
+              ${MAYOR_SVG}
+              <div class="sf-mayor-name">Mayor Pruitt</div>
             </div>
-          ` : `
-            <div class="sf-bubble sf-bubble-other">
-              <span class="sf-speaker">${b.speaker}</span> ${b.text}
-            </div>
-          `).join("")}
+          ` : ""}
+          <div class="sf-bubble sf-bubble-mayor sf-bubble-question">
+            <span class="sf-speaker">${scene.asker}</span>
+            <div class="sf-question-text">${scene.question}</div>
+          </div>
         </div>
-
-        <h3 class="sf-question">${scene.question}</h3>
 
         <div class="sf-timer-label">
           Time remaining: <strong id="sf-time">${timeLeft}</strong> seconds
