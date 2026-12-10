@@ -31,6 +31,7 @@
   let timeLeft = DECISION_TIME;
   let locked = false;
   let homeDecision = "";
+  let npsScore = null;
 
   // ------------------------------------------------------------
   // 2. THE OPENING LETTER
@@ -268,6 +269,30 @@
   ];
 
 
+  // Shuffle each scene's answers so the best one is not always in the same spot.
+  function shuffle(list) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  }
+  scenes.forEach(scene => shuffle(scene.choices));
+
+  // The best answer in a scene is the one with the most points.
+  function bestChoiceIndex(scene) {
+    let best = 0;
+    let bestTotal = -1;
+    scene.choices.forEach((choice, i) => {
+      const total = choice.scores.reduce((sum, p) => sum + pointsFor(p), 0);
+      if (total > bestTotal) {
+        bestTotal = total;
+        best = i;
+      }
+    });
+    return best;
+  }
+
   // ------------------------------------------------------------
   // SCORING
   // Strong choices earn much more than weak ones, so scores spread out.
@@ -365,8 +390,87 @@
       </div>
     `;
 
-    document.getElementById("sf-see-results").addEventListener("click", renderResults);
+    document.getElementById("sf-see-results").addEventListener("click", renderFeedback);
     if (index === 0) celebrate();
+  }
+
+  // ------------------------------------------------------------
+  // WHILE THE OTHER EXECUTIVES FINISH: A QUICK NPS SURVEY
+  // ------------------------------------------------------------
+
+  function renderFeedback() {
+    stopTimer();
+
+    app.innerHTML = `
+      <div class="sf-screen">
+        <div class="sf-brand">GradeMark Studios Presents</div>
+
+        <div class="sf-scene-header">
+          <div class="sf-scene-number">While the other executives finish</div>
+          <h2 class="sf-scene-title">One Quick Survey</h2>
+          <div class="sf-location">Snowflake Falls Customer Feedback</div>
+        </div>
+
+        <div class="sf-question-text" style="font-size:22px;font-weight:bold;color:#173b50;margin:20px 0;">
+          How likely are you to recommend Snowflake Falls to a friend?
+        </div>
+
+        <div class="sf-choices" style="grid-template-columns:repeat(6,1fr);">
+          ${Array.from({ length: 11 }, (_, n) => `
+            <button class="sf-choice" data-nps="${n}" style="text-align:center;padding:12px 4px;">
+              <strong style="text-align:center;margin:0;">${n}</strong>
+            </button>
+          `).join("")}
+        </div>
+
+        <div style="font-size:13px;color:#78878e;">0 = not at all likely · 10 = extremely likely</div>
+
+        <div id="sf-nps-response"></div>
+
+        ${renderFooter()}
+      </div>
+    `;
+
+    document.querySelectorAll("[data-nps]").forEach(button => {
+      button.addEventListener("click", () => chooseNps(Number(button.dataset.nps)));
+    });
+  }
+
+  function chooseNps(score) {
+    npsScore = score;
+    const label = npsLabel(score);
+
+    document.querySelectorAll("[data-nps]").forEach(button => {
+      button.disabled = true;
+    });
+
+    document.getElementById("sf-nps-response").innerHTML = `
+      <div class="sf-feedback">
+        <h3>Thanks, Executive!</h3>
+        <p>You're a <strong>${label}</strong>. Mrs. Claus has added your score to her spreadsheet, which is now the most festive spreadsheet in town.</p>
+        <div style="text-align:center;margin-top:20px;">
+          <button class="sf-button" id="sf-see-dashboard">See the Holiday Dashboard →</button>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("sf-see-dashboard").addEventListener("click", renderResults);
+    if (score >= 9) celebrate();
+  }
+
+  function npsLabel(score) {
+    if (score >= 9) return "Promoter";
+    if (score >= 7) return "Passive";
+    return "Detractor";
+  }
+
+  // Fun, made-up CX metrics based on the player's score. Not real data.
+  function holidayMetrics(percent) {
+    return {
+      csat: Math.min(99, Math.round(percent * 0.9 + 10)),
+      ces: Math.max(1, Math.round(7 - percent / 20)),
+      townNps: Math.round(percent * 1.2 - 30)
+    };
   }
 
   // ------------------------------------------------------------
@@ -882,6 +986,18 @@
       margin-top: 4px;
     }
 
+    .sf-choice.sf-choice-wrong {
+      background: #fbe3e0;
+      border-color: #d9776f;
+      opacity: 1;
+    }
+
+    .sf-choice.sf-choice-correct {
+      background: #e3f2e6;
+      border-color: #4f9a62;
+      opacity: 1;
+    }
+
     @media (max-width: 650px) {
       .sf-question-text {
         font-size: 19px;
@@ -1242,8 +1358,15 @@
       timedOut
     });
 
+    const bestIndex = bestChoiceIndex(scene);
     document.querySelectorAll(".sf-choice").forEach(button => {
       button.disabled = true;
+      const i = Number(button.dataset.choice);
+      if (i === bestIndex) {
+        button.classList.add("sf-choice-correct");
+      } else if (!timedOut && i === choiceIndex) {
+        button.classList.add("sf-choice-wrong");
+      }
     });
 
     const feedbackArea = document.getElementById("sf-feedback-area");
@@ -1386,6 +1509,30 @@
           `).join("")}
         </div>
 
+        <div class="sf-letter">
+          <h2>Snowflake Falls Holiday Dashboard</h2>
+          <p style="font-size:13px;color:#77858b;">Silly metrics for fun. Not real data.</p>
+          <div class="sf-result-grid">
+            <div class="sf-result-card">
+              <h4>CSAT (Cocoa Satisfaction)</h4>
+              <strong>${holidayMetrics(percentage).csat}%</strong>
+            </div>
+            <div class="sf-result-card">
+              <h4>CES (Cookie Effort Score)</h4>
+              <strong>${holidayMetrics(percentage).ces} / 7</strong>
+            </div>
+            <div class="sf-result-card">
+              <h4>Your NPS Vote</h4>
+              <strong>${npsScore === null ? "–" : npsScore}</strong>
+              <div style="font-size:12px;color:#77858b;">${npsScore === null ? "No vote yet" : npsLabel(npsScore)}</div>
+            </div>
+            <div class="sf-result-card">
+              <h4>Town NPS (Snowflake Index)</h4>
+              <strong>${holidayMetrics(percentage).townNps}</strong>
+            </div>
+          </div>
+        </div>
+
         <div class="sf-recap">
           <h3 style="color:#173b50;">Your Story, Scene by Scene</h3>
 
@@ -1428,6 +1575,7 @@
       scores = [0, 0, 0, 0];
       answers = [];
       homeDecision = "";
+      npsScore = null;
       renderPoster();
     });
   }
