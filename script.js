@@ -33,6 +33,11 @@
   let homeDecision = "";
   let npsScore = null;
 
+  // The player's name, used in place of "Executive" once they have entered it.
+  function displayName() {
+    return playerName || "Executive";
+  }
+
   // ------------------------------------------------------------
   // 2. THE OPENING LETTER
   // ------------------------------------------------------------
@@ -321,7 +326,7 @@
     },
     {
       label: "I'll think about it over cocoa",
-      response: "The mayor smiles and pours you a mug. \"The cocoa will be ready whenever you are, Executive.\""
+      response: "The mayor smiles and pours you a mug. \"The cocoa will be ready whenever you are, {name}.\""
     },
     {
       label: "Just visiting this Christmas",
@@ -349,7 +354,7 @@
           </div>
           <div class="sf-bubble sf-bubble-mayor sf-bubble-question">
             <span class="sf-speaker">Mayor Pruitt</span>
-            <div class="sf-question-text">Executive, the festival is only the beginning. Would you move back to Snowflake Falls for good?</div>
+            <div class="sf-question-text">${escapeHTML(displayName())}, the festival is only the beginning. Would you move back to Snowflake Falls for good?</div>
           </div>
         </div>
 
@@ -383,7 +388,7 @@
     document.getElementById("sf-home-response").innerHTML = `
       <div class="sf-feedback">
         <h3>${choice.label}</h3>
-        <p>${choice.response}</p>
+        <p>${choice.response.replace("{name}", escapeHTML(displayName()))}</p>
         <div style="text-align:center;margin-top:20px;">
           <button class="sf-button" id="sf-see-results">Read the Mayor's Letter →</button>
         </div>
@@ -450,7 +455,7 @@
 
     document.getElementById("sf-nps-response").innerHTML = `
       <div class="sf-feedback">
-        <h3>Thanks, Executive!</h3>
+        <h3>Thanks, ${escapeHTML(displayName())}!</h3>
         <p>You're a <strong>${npsLabel(score)}</strong>. Mrs. Claus has added your score to her spreadsheet, which is now the most festive spreadsheet in town.</p>
         <div style="text-align:center;margin-top:20px;">
           <button class="sf-button" id="sf-see-dashboard">See Your Scorecard →</button>
@@ -1545,7 +1550,7 @@
 
         <div class="sf-brand">GradeMark Studios Presents</div>
 
-        <h2 style="color:#173b50;">Your Executive Scorecard</h2>
+        <h2 style="color:#173b50;">${escapeHTML(displayName())}'s CX Scorecard</h2>
 
         <div class="sf-result-total">${totalScore}<span style="font-size:25px;"> / ${MAX_SCORE}</span></div>
         <div style="color:#a63d40;font-weight:bold;font-size:17px;">
@@ -1664,6 +1669,9 @@
     }
   ];
 
+  // Each product can be upvoted once for the product roadmap.
+  const upvotes = PRODUCTS.map(() => 0);
+
   function renderUpsell() {
     stopTimer();
 
@@ -1674,7 +1682,7 @@
         <div class="sf-scene-header">
           <div class="sf-scene-number">Coming Soon to Snowflake Falls</div>
           <h2 class="sf-scene-title">Explore More Products</h2>
-          <div class="sf-location">Three new holiday romances</div>
+          <div class="sf-location">Four new holiday romances</div>
         </div>
 
         <div class="sf-result-grid">
@@ -1683,12 +1691,11 @@
               <h4>${product.name}</h4>
               <strong style="font-size:18px;color:#173b50;display:block;margin:6px 0;">${product.title}</strong>
               <div style="font-size:14px;line-height:1.5;color:#5c6b73;">${product.tagline}</div>
-              <button class="sf-button" data-trial="${index}" style="margin:12px 0 0;">Start Free Trial</button>
+              <button class="sf-button" disabled style="margin:12px 0 0;opacity:.6;">Coming Soon</button>
+              <button class="sf-button secondary" data-upvote="${index}" style="margin:8px 0 0;">👍 Upvote for the Roadmap · <span id="sf-votes-${index}">${upvotes[index]}</span></button>
             </div>
           `).join("")}
         </div>
-
-        <div id="sf-trial-response"></div>
 
         <button class="sf-button secondary" id="sf-back-results">← Back to the Scorecard</button>
 
@@ -1696,20 +1703,16 @@
       </div>
     `;
 
-    document.querySelectorAll("[data-trial]").forEach(button => {
-      button.addEventListener("click", () => chooseTrial(Number(button.dataset.trial)));
+    document.querySelectorAll("[data-upvote]").forEach(button => {
+      button.addEventListener("click", () => chooseUpvote(Number(button.dataset.upvote)));
     });
     document.getElementById("sf-back-results").addEventListener("click", renderResults);
   }
 
-  function chooseTrial(index) {
-    const product = PRODUCTS[index];
-    document.getElementById("sf-trial-response").innerHTML = `
-      <div class="sf-feedback">
-        <h3>Your trial has begun!</h3>
-        <p>Welcome to <strong>${product.title}</strong> (${product.name}). Your ${product.trial} is now active. This is a demo, so no card is needed.</p>
-      </div>
-    `;
+  function chooseUpvote(index) {
+    upvotes[index] += 1;
+    document.getElementById(`sf-votes-${index}`).textContent = upvotes[index];
+    document.querySelector(`[data-upvote="${index}"]`).disabled = true;
   }
 
   // ------------------------------------------------------------
