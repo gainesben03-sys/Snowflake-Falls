@@ -45,13 +45,13 @@
   const openingLetter = {
     title: "The Letter from Snowflake Falls",
     paragraphs: [
-      "Ten years in the city. A corner office with a view of other corner offices. Forty-hour days, and a phone that buzzes even in the shower.",
+      "Ten years in the city. A corner office where you watch the sun rise and set..while still working. Forty-hour days, and teams notifications.. even in the shower.",
 
       "Then the letter arrived. Snowflake Falls, population 1,812, was in trouble. Its Christmas Festival was one week away, its customer service had collapsed into a snowball fight, and unless things changed by Christmas Eve, Mayor Eleanor Pruitt would have to cancel the festival for good. She had one request: come home.",
 
       "So you packed two suits, four cashmere sweaters, and a laptop you swore you'd only open once. The highway was closed, the GPS said \"recalculating\" eleven times, and the last mile ended at a snowbank with a sign: Welcome to Snowflake Falls."
     ],
-    prompt: "Now, Executive. What's your name?"
+    prompt: "Now, Hot Shot Executive. What's your name?"
   };
 
   // ------------------------------------------------------------
@@ -330,7 +330,7 @@
     },
     {
       label: "Just visiting this Christmas",
-      response: "Mrs. Claus adds you to the nice list, with a note: \"Come back for next year's festival. The reindeer will miss you.\""
+      response: "No happily ever after here..Mrs. Claus will still add you to the nice list, with a note: \"Come back for next year's festival. The reindeer will miss you.\""
     }
   ];
 
@@ -1228,7 +1228,7 @@
         </button>
 
         <div style="color:#78878e;font-size:13px;margin-top:15px;">
-          Five scenes. Five decisions. One very important Christmas.
+          Five scenes. Five decisions. One very important Christmas Festival to save.
         </div>
 
         ${renderFooter()}
@@ -1572,7 +1572,7 @@
 
         <div class="sf-letter">
           <h2>Snowflake Falls Holiday Dashboard</h2>
-          <p style="font-size:13px;color:#77858b;">Silly metrics for fun. Not real data.</p>
+          <p style="font-size:13px;color:#77858b;">Snowflake Falls has dasboards too.</p>
           <div class="sf-result-grid">
             <div class="sf-result-card">
               <h4>CSAT (Cocoa Satisfaction)</h4>
