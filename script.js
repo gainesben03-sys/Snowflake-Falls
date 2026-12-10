@@ -385,12 +385,12 @@
         <h3>${choice.label}</h3>
         <p>${choice.response}</p>
         <div style="text-align:center;margin-top:20px;">
-          <button class="sf-button" id="sf-see-results">See Your Final Score →</button>
+          <button class="sf-button" id="sf-see-results">Read the Mayor's Letter →</button>
         </div>
       </div>
     `;
 
-    document.getElementById("sf-see-results").addEventListener("click", renderFeedback);
+    document.getElementById("sf-see-results").addEventListener("click", renderLetter);
     if (index === 0) celebrate();
   }
 
@@ -411,19 +411,20 @@
           <div class="sf-location">Snowflake Falls Customer Feedback</div>
         </div>
 
-        <div class="sf-question-text" style="font-size:22px;font-weight:bold;color:#173b50;margin:20px 0;">
+        <div style="font-size:22px;font-weight:bold;color:#173b50;margin:20px 0;">
           How likely are you to recommend Snowflake Falls to a friend?
         </div>
 
-        <div class="sf-choices" style="grid-template-columns:repeat(6,1fr);">
-          ${Array.from({ length: 11 }, (_, n) => `
-            <button class="sf-choice" data-nps="${n}" style="text-align:center;padding:12px 4px;">
-              <strong style="text-align:center;margin:0;">${n}</strong>
-            </button>
-          `).join("")}
+        <div class="sf-scale">
+          <input type="range" id="sf-nps-slider" class="sf-slider" min="0" max="10" step="1" value="5">
+          <div class="sf-scale-labels">
+            ${Array.from({ length: 11 }, (_, n) => `<span>${n}</span>`).join("")}
+          </div>
+          <div class="sf-scale-ends"><span>Not at all likely</span><span>Extremely likely</span></div>
+          <div class="sf-scale-value" id="sf-nps-value">Slide to choose</div>
         </div>
 
-        <div style="font-size:13px;color:#78878e;">0 = not at all likely · 10 = extremely likely</div>
+        <button class="sf-button" id="sf-nps-submit" disabled>Submit My Score</button>
 
         <div id="sf-nps-response"></div>
 
@@ -431,25 +432,28 @@
       </div>
     `;
 
-    document.querySelectorAll("[data-nps]").forEach(button => {
-      button.addEventListener("click", () => chooseNps(Number(button.dataset.nps)));
+    const slider = document.getElementById("sf-nps-slider");
+    const value = document.getElementById("sf-nps-value");
+    const submit = document.getElementById("sf-nps-submit");
+
+    slider.addEventListener("input", () => {
+      value.textContent = slider.value;
+      submit.disabled = false;
     });
+    submit.addEventListener("click", () => chooseNps(Number(slider.value)));
   }
 
   function chooseNps(score) {
     npsScore = score;
-    const label = npsLabel(score);
-
-    document.querySelectorAll("[data-nps]").forEach(button => {
-      button.disabled = true;
-    });
+    document.getElementById("sf-nps-slider").disabled = true;
+    document.getElementById("sf-nps-submit").disabled = true;
 
     document.getElementById("sf-nps-response").innerHTML = `
       <div class="sf-feedback">
         <h3>Thanks, Executive!</h3>
-        <p>You're a <strong>${label}</strong>. Mrs. Claus has added your score to her spreadsheet, which is now the most festive spreadsheet in town.</p>
+        <p>You're a <strong>${npsLabel(score)}</strong>. Mrs. Claus has added your score to her spreadsheet, which is now the most festive spreadsheet in town.</p>
         <div style="text-align:center;margin-top:20px;">
-          <button class="sf-button" id="sf-see-dashboard">See the Holiday Dashboard →</button>
+          <button class="sf-button" id="sf-see-dashboard">See Your Scorecard →</button>
         </div>
       </div>
     `;
@@ -986,6 +990,43 @@
       margin-top: 4px;
     }
 
+    .sf-scale {
+      margin: 20px 0 24px;
+    }
+
+    .sf-slider {
+      width: 100%;
+      max-width: 520px;
+      accent-color: #a63d40;
+    }
+
+    .sf-scale-labels {
+      display: flex;
+      justify-content: space-between;
+      max-width: 520px;
+      margin: 8px auto 0;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: #657681;
+    }
+
+    .sf-scale-ends {
+      display: flex;
+      justify-content: space-between;
+      max-width: 520px;
+      margin: 4px auto 0;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      color: #78878e;
+    }
+
+    .sf-scale-value {
+      font-size: 40px;
+      font-weight: bold;
+      color: #a63d40;
+      margin-top: 10px;
+    }
+
     .sf-choice.sf-choice-wrong {
       background: #fbe3e0;
       border-color: #d9776f;
@@ -1418,57 +1459,51 @@
   // 11. FINAL RESULTS
   // ------------------------------------------------------------
 
-  function renderResults() {
-    stopTimer();
-
+  // The result title and message depend on the percentage of the best possible score.
+  function resultTier() {
     const totalScore = scores.reduce((sum, value) => sum + value, 0);
     const percentage = Math.round((totalScore / MAX_SCORE) * 100);
 
-    let resultTitle;
-    let resultMessage;
-
     if (percentage >= 85) {
-      resultTitle = "The Christmas Miracle";
-      resultMessage =
-        "Snowflake Falls is saved! You've brought the town together through thoughtful decisions, strong customer experiences, and a little Christmas magic. Mayor Pruitt is already asking you to stay through next year.";
-    } else if (percentage >= 70) {
-      resultTitle = "The Holiday Hero";
-      resultMessage =
-        "The festival is on! You've made some excellent decisions and helped the town find its footing. There are a few opportunities to make the customer experience even stronger, but Snowflake Falls has a reason to celebrate.";
-    } else if (percentage >= 50) {
-      resultTitle = "A Christmas Comeback";
-      resultMessage =
-        "The town made it through Christmas, but there is work left to do. A few stronger connections across implementation, training, support, and customer success could make all the difference next time.";
-    } else {
-      resultTitle = "A Snowy Situation";
-      resultMessage =
-        "Well... it was a memorable Christmas. Snowflake Falls still needs a little help. The good news? Every great customer experience starts with learning, adapting, and trying again.";
+      return {
+        title: "The Christmas Miracle",
+        message: "Snowflake Falls is saved! You've brought the town together through thoughtful decisions, strong customer experiences, and a little Christmas magic. Mayor Pruitt is already asking you to stay through next year."
+      };
     }
+    if (percentage >= 70) {
+      return {
+        title: "The Holiday Hero",
+        message: "The festival is on! You've made some excellent decisions and helped the town find its footing. There are a few opportunities to make the customer experience even stronger, but Snowflake Falls has a reason to celebrate."
+      };
+    }
+    if (percentage >= 50) {
+      return {
+        title: "A Christmas Comeback",
+        message: "The town made it through Christmas, but there is work left to do. A few stronger connections across implementation, training, support, and customer success could make all the difference next time."
+      };
+    }
+    return {
+      title: "A Snowy Situation",
+      message: "Well... it was a memorable Christmas. Snowflake Falls still needs a little help. The good news? Every great customer experience starts with learning, adapting, and trying again."
+    };
+  }
+
+  // The mayor's thank-you letter, shown before the survey.
+  function renderLetter() {
+    stopTimer();
+    const tier = resultTier();
 
     app.innerHTML = `
       <div class="sf-screen">
-
         <div class="sf-brand">GradeMark Studios Presents</div>
         <div class="sf-snow">❄️ 🎄 ❄️</div>
 
-        <h1 class="sf-title" style="font-size:42px;">
-          The End... or a New Beginning?
-        </h1>
-
-        <div class="sf-subtitle">
-          A Snowflake Falls Christmas Story
-        </div>
-
         <div class="sf-letter">
-          <h2>${resultTitle}</h2>
+          <h2>${tier.title}</h2>
 
-          <p>
-            Dear ${escapeHTML(playerName)},
-          </p>
+          <p>Dear ${escapeHTML(playerName)},</p>
 
-          <p>${resultMessage}</p>
-
-          ${homeDecision ? `<p><strong>Your answer to the mayor:</strong> ${escapeHTML(homeDecision)}</p>` : ""}
+          <p>${tier.message}</p>
 
           <p>
             Thanks to you, the Snowflake Falls Christmas Festival is
@@ -1488,6 +1523,27 @@
             Snowflake Falls
           </p>
         </div>
+
+        <button class="sf-button" id="sf-to-survey">Continue →</button>
+
+        ${renderFooter()}
+      </div>
+    `;
+
+    document.getElementById("sf-to-survey").addEventListener("click", renderFeedback);
+  }
+
+  function renderResults() {
+    stopTimer();
+
+    const totalScore = scores.reduce((sum, value) => sum + value, 0);
+    const percentage = Math.round((totalScore / MAX_SCORE) * 100);
+    const metrics = holidayMetrics(percentage);
+
+    app.innerHTML = `
+      <div class="sf-screen">
+
+        <div class="sf-brand">GradeMark Studios Presents</div>
 
         <h2 style="color:#173b50;">Your Executive Scorecard</h2>
 
@@ -1515,11 +1571,11 @@
           <div class="sf-result-grid">
             <div class="sf-result-card">
               <h4>CSAT (Cocoa Satisfaction)</h4>
-              <strong>${holidayMetrics(percentage).csat}%</strong>
+              <strong>${metrics.csat}%</strong>
             </div>
             <div class="sf-result-card">
               <h4>CES (Cookie Effort Score)</h4>
-              <strong>${holidayMetrics(percentage).ces} / 7</strong>
+              <strong>${metrics.ces} / 7</strong>
             </div>
             <div class="sf-result-card">
               <h4>Your NPS Vote</h4>
@@ -1528,7 +1584,7 @@
             </div>
             <div class="sf-result-card">
               <h4>Town NPS (Snowflake Index)</h4>
-              <strong>${holidayMetrics(percentage).townNps}</strong>
+              <strong>${metrics.townNps}</strong>
             </div>
           </div>
         </div>
@@ -1561,14 +1617,14 @@
           </p>
         </div>
 
-        <button class="sf-button" id="sf-replay">
-          Play Again ↻
-        </button>
+        <button class="sf-button" id="sf-explore">Explore More Products →</button>
+        <button class="sf-button secondary" id="sf-replay">Play Again ↻</button>
 
         ${renderFooter()}
       </div>
     `;
 
+    document.getElementById("sf-explore").addEventListener("click", renderUpsell);
     document.getElementById("sf-replay").addEventListener("click", () => {
       playerName = "";
       currentScene = 0;
@@ -1578,6 +1634,82 @@
       npsScore = null;
       renderPoster();
     });
+  }
+
+  // Product names are Hallmark-style parodies. Trials are demo only.
+  const PRODUCTS = [
+    {
+      name: "Sales",
+      title: "Love at First Quote",
+      tagline: "A pipeline romance where every lead finds its match before the holidays are over.",
+      trial: "30-day free trial"
+    },
+    {
+      name: "Product",
+      title: "The Feature That Stole Christmas",
+      tagline: "Roadmaps, releases, and one small feature that makes customers gasp in the best way.",
+      trial: "30-day free trial"
+    },
+    {
+      name: "Finance",
+      title: "A Budget for Miracles",
+      tagline: "Invoices, renewals, and the quiet hero who makes sure the books balance by New Year's Eve.",
+      trial: "30-day free trial"
+    },
+    {
+      name: "Executive Leadership Team",
+      title: "Coffee, Clarity & a Corner Office Christmas",
+      tagline: "Leaders who learn to listen, make the hard call, and still find time for the holiday party.",
+      trial: "30-day free trial"
+    }
+  ];
+
+  function renderUpsell() {
+    stopTimer();
+
+    app.innerHTML = `
+      <div class="sf-screen">
+        <div class="sf-brand">GradeMark Studios Presents</div>
+
+        <div class="sf-scene-header">
+          <div class="sf-scene-number">Coming Soon to Snowflake Falls</div>
+          <h2 class="sf-scene-title">Explore More Products</h2>
+          <div class="sf-location">Three new holiday romances</div>
+        </div>
+
+        <div class="sf-result-grid">
+          ${PRODUCTS.map((product, index) => `
+            <div class="sf-result-card">
+              <h4>${product.name}</h4>
+              <strong style="font-size:18px;color:#173b50;display:block;margin:6px 0;">${product.title}</strong>
+              <div style="font-size:14px;line-height:1.5;color:#5c6b73;">${product.tagline}</div>
+              <button class="sf-button" data-trial="${index}" style="margin:12px 0 0;">Start Free Trial</button>
+            </div>
+          `).join("")}
+        </div>
+
+        <div id="sf-trial-response"></div>
+
+        <button class="sf-button secondary" id="sf-back-results">← Back to the Scorecard</button>
+
+        ${renderFooter()}
+      </div>
+    `;
+
+    document.querySelectorAll("[data-trial]").forEach(button => {
+      button.addEventListener("click", () => chooseTrial(Number(button.dataset.trial)));
+    });
+    document.getElementById("sf-back-results").addEventListener("click", renderResults);
+  }
+
+  function chooseTrial(index) {
+    const product = PRODUCTS[index];
+    document.getElementById("sf-trial-response").innerHTML = `
+      <div class="sf-feedback">
+        <h3>Your trial has begun!</h3>
+        <p>Welcome to <strong>${product.title}</strong> (${product.name}). Your ${product.trial} is now active. This is a demo, so no card is needed.</p>
+      </div>
+    `;
   }
 
   // ------------------------------------------------------------
