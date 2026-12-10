@@ -64,21 +64,12 @@
       image: "🎄",
       setup:
         "The Christmas Festival is one week away. The lights are half-hung, the vendor booths have no assigned spots, and the tree-lighting schedule went out to everyone except the choir.",
-      dialogue: [
-        {
-          character: "MAYOR ELEANOR PRUITT",
-          text: "Oh, thank goodness you're here. The festival is one week away, and half the vendors don't know where their booths are."
-        },
-        {
-          character: "MRS. CLAUS",
-          text: "And the choir hasn't been told when to sing. I've had three people ask me whether the tree is still coming."
-        },
-        {
-          character: "MAYOR ELEANOR PRUITT",
-          text: "So, Executive... what's our first move?"
-        }
+      bubbles: [
+        { speaker: "mayor", text: "Thank goodness you're here! The festival is one week away." },
+        { speaker: "mayor", text: "Vendors don't know their booths, and the choir doesn't know when to sing." },
+        { speaker: "mayor", text: "So, Executive... what's our first move?" }
       ],
-      question: "The festival plan is scattered across emails, clipboards, and a whiteboard nobody can read. How do you get it back on track?",
+      question: "How do you get the festival back on track?",
       choices: [
         {
           title: "Call a festival planning kickoff",
@@ -119,21 +110,12 @@
       image: "🎠",
       setup:
         "It's the night before the festival opens. Snow is starting to fall, the carousel is decorated, and the online ticket system has sold far more carousel rides than the carousel can hold.",
-      dialogue: [
-        {
-          character: "CLAIRE HOLLIS",
-          text: "I don't want to alarm anyone, but we've sold 600 carousel tickets. The carousel seats 240, and the horses are getting nervous."
-        },
-        {
-          character: "MAYOR ELEANOR PRUITT",
-          text: "Can we still open tomorrow? The newspaper has already announced it."
-        },
-        {
-          character: "CLAIRE HOLLIS",
-          text: "Well, technically, we can open. Whether the carousel survives the crowd is a different question."
-        }
+      bubbles: [
+        { speaker: "Claire Hollis", text: "We've sold 600 carousel tickets. The carousel seats 240." },
+        { speaker: "mayor", text: "Can we still open tomorrow? The newspaper already announced it." },
+        { speaker: "Claire Hollis", text: "We can open. Whether the carousel survives is a different question." }
       ],
-      question: "Tickets are oversold and the festival opens tomorrow morning. What is your move?",
+      question: "Tickets are oversold. How do we open tomorrow?",
       choices: [
         {
           title: "Pause and set the opening plan",
@@ -174,21 +156,12 @@
       image: "🍪",
       setup:
         "Forty volunteers have signed up to run the cocoa stand, the ticket booth, and the reindeer petting pen. Most have never worked a festival before, and someone has accidentally projected a photo of a cat onto the screen.",
-      dialogue: [
-        {
-          character: "EMILY EVERGREEN",
-          text: "I've prepared a 94-slide guide covering every booth, every schedule, and every cocoa recipe. We should be done in about four hours."
-        },
-        {
-          character: "MRS. CLAUS",
-          text: "Four hours? I have a choir that needs rehearsal and a reindeer with a scheduling conflict."
-        },
-        {
-          character: "EMILY EVERGREEN",
-          text: "Well, the guide is already printed."
-        }
+      bubbles: [
+        { speaker: "Emily Evergreen", text: "I've prepared a 94-slide guide. We'll be done in four hours." },
+        { speaker: "Mrs. Claus", text: "I have a choir to rehearse and a reindeer with a scheduling conflict." },
+        { speaker: "mayor", text: "Our volunteers start tomorrow. How do we get them ready?" }
       ],
-      question: "The volunteers need to be ready to work the festival tomorrow. How do you prepare them?",
+      question: "How do you prepare the volunteers for tomorrow?",
       choices: [
         {
           title: "Teach each booth's real tasks first",
@@ -229,21 +202,12 @@
       image: "🎫",
       setup:
         "It's Christmas Eve. The tree lighting begins in two hours. Then the ticket scanner at the main gate freezes. Families are stuck in the snow, and the mayor is holding a letter that reads: THE FESTIVAL MAY HAVE TO BE CANCELED.",
-      dialogue: [
-        {
-          character: "SAM SNOW",
-          text: "We're flooded. The gate scanners aren't working, the map is down, and I have 29 open messages. Someone just sent us a fax."
-        },
-        {
-          character: "MAYOR ELEANOR PRUITT",
-          text: "The festival cannot be canceled. Not again. What are we going to do?"
-        },
-        {
-          character: "SAM SNOW",
-          text: "I can handle the messages, but I need someone to help prioritize and communicate."
-        }
+      bubbles: [
+        { speaker: "Sam Snow", text: "The gate scanners are down. Families are stuck in the snow." },
+        { speaker: "mayor", text: "The festival cannot be canceled. Not again! What do we do?" },
+        { speaker: "Sam Snow", text: "I can handle the messages, but I need help prioritizing." }
       ],
-      question: "Families are stuck at the gate on Christmas Eve. What do you do?",
+      question: "The gate is jammed on Christmas Eve. What do you do first?",
       choices: [
         {
           title: "Activate incident management",
@@ -284,21 +248,12 @@
       image: "❄️",
       setup:
         "The gate is open and the tree lighting is underway. Children are skating, the choir is singing, and then, right on cue, the first snowflake falls on the tree. But there is one final conversation.",
-      dialogue: [
-        {
-          character: "MAYOR ELEANOR PRUITT",
-          text: "You've done something wonderful here. But I don't want this to be a one-night miracle. I want families to come back next year, and the year after that."
-        },
-        {
-          character: "CLAIRE HOLLIS",
-          text: "The festival is working. But did families have fun? Did the volunteers enjoy it? Will they want to do it again?"
-        },
-        {
-          character: "MAYOR ELEANOR PRUITT",
-          text: "So, Executive. What's the plan for keeping the Snowflake Falls Christmas magic alive?"
-        }
+      bubbles: [
+        { speaker: "mayor", text: "You've done something wonderful. But I want families back next year." },
+        { speaker: "Claire Hollis", text: "Did families have fun? Will they come back?" },
+        { speaker: "mayor", text: "So, Executive. How do we keep the magic alive?" }
       ],
-      question: "The festival is a success tonight. How do you make sure it becomes a tradition?",
+      question: "How do you make the festival a lasting tradition?",
       choices: [
         {
           title: "Build a plan for next year's festival",
@@ -741,7 +696,105 @@
       margin: 0 0 22px;
     }
 
+    .sf-bubbles {
+      text-align: left;
+      margin: 16px 0 8px;
+    }
+
+    .sf-bubble-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin: 12px 0;
+    }
+
+    .sf-mayor {
+      flex-shrink: 0;
+      width: 96px;
+      text-align: center;
+    }
+
+    .sf-mayor-svg {
+      width: 96px;
+      height: auto;
+      display: block;
+    }
+
+    .sf-mayor-name {
+      font-family: Arial, sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #a63d40;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .sf-bubble {
+      position: relative;
+      font-size: 17px;
+      line-height: 1.4;
+      padding: 14px 18px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2px solid #173b50;
+      color: #173b50;
+    }
+
+    .sf-bubble-mayor {
+      flex: 1;
+      margin-top: 8px;
+    }
+
+    .sf-bubble-mayor::before {
+      content: "";
+      position: absolute;
+      left: -13px;
+      top: 22px;
+      border: 10px solid transparent;
+      border-left: 0;
+      border-right-color: #173b50;
+    }
+
+    .sf-bubble-mayor::after {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: 24px;
+      border: 8px solid transparent;
+      border-left: 0;
+      border-right-color: #ffffff;
+    }
+
+    .sf-bubble-other {
+      margin: 10px 0 10px 24px;
+      background: #f4f7f8;
+      border-color: #c9d3d8;
+      font-size: 16px;
+    }
+
+    .sf-speaker {
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #a63d40;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
     @media (max-width: 650px) {
+      .sf-mayor {
+        width: 76px;
+      }
+
+      .sf-mayor-svg {
+        width: 76px;
+      }
+
+      .sf-bubble {
+        font-size: 16px;
+      }
       .sf-screen {
         padding: 20px;
       }
@@ -792,6 +845,22 @@
       </div>
     `;
   }
+
+  // Mayor Eleanor Pruitt portrait, drawn in the game's palette.
+  const MAYOR_SVG = `
+    <svg viewBox="0 0 120 140" class="sf-mayor-svg" role="img" aria-label="Mayor Eleanor Pruitt">
+      <path d="M18 140 Q22 92 60 88 Q98 92 102 140 Z" fill="#8b2e2e"/>
+      <path d="M42 96 Q60 114 78 96 L78 106 Q60 122 42 106 Z" fill="#c9a24a"/>
+      <rect x="52" y="74" width="16" height="18" fill="#e7b48c"/>
+      <circle cx="60" cy="54" r="26" fill="#f0c49c"/>
+      <path d="M32 52 Q30 22 60 22 Q90 22 88 52 Q82 34 60 34 Q38 34 32 52 Z" fill="#d9d4cc"/>
+      <circle cx="60" cy="20" r="11" fill="#d9d4cc"/>
+      <circle cx="51" cy="54" r="2.6" fill="#2a1f1a"/>
+      <circle cx="69" cy="54" r="2.6" fill="#2a1f1a"/>
+      <path d="M52 66 Q60 72 68 66" fill="none" stroke="#8b2e2e" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="33" cy="62" r="3" fill="#c9a24a"/>
+      <circle cx="87" cy="62" r="3" fill="#c9a24a"/>
+    </svg>`;
 
   // ------------------------------------------------------------
   // 7. OPENING SCREEN
@@ -926,12 +995,21 @@
           ${scene.setup}
         </div>
 
-        ${scene.dialogue.map(line => `
-          <div class="sf-dialogue">
-            <div class="sf-character">${line.character}</div>
-            <p>${line.text}</p>
-          </div>
-        `).join("")}
+        <div class="sf-bubbles">
+          ${scene.bubbles.map(b => b.speaker === "mayor" ? `
+            <div class="sf-bubble-row">
+              <div class="sf-mayor">
+                ${MAYOR_SVG}
+                <div class="sf-mayor-name">Mayor Pruitt</div>
+              </div>
+              <div class="sf-bubble sf-bubble-mayor">${b.text}</div>
+            </div>
+          ` : `
+            <div class="sf-bubble sf-bubble-other">
+              <span class="sf-speaker">${b.speaker}</span> ${b.text}
+            </div>
+          `).join("")}
+        </div>
 
         <h3 class="sf-question">${scene.question}</h3>
 
@@ -1144,7 +1222,7 @@
           </p>
 
           <p style="text-align:right;margin-top:25px;">
-            We are so glad this little town now as a CCO as our newest resident. A cup of coffee on me.  With gratitude and Christmas cheer,<br>
+            With gratitude and Christmas cheer,<br>
             <strong>Mayor Eleanor Pruitt</strong><br>
             Snowflake Falls
           </p>
